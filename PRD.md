@@ -1,88 +1,114 @@
-# RYUJIN: CARLA-Air: Air-Ground Unified Sim — Implementation PRD
-## ANIMA Wave-7 Module #14
+# SIM-CARLAAIR — CARLA-Air Implementation PRD
+## ANIMA Wave-7 Simulation Module
 
-**Status:** Scaffold
-**Version:** 0.1
+**Status:** Planning
+**Version:** 0.2
 **Date:** 2026-04-03
-**Paper:** CARLA-Air: Air-Ground Unified Sim
+**Paper:** CARLA-Air: Fly Drones Inside a CARLA World — A Unified Infrastructure for Air-Ground Embodied Intelligence
 **Paper Link:** https://arxiv.org/abs/2603.28032
 **Repo:** https://github.com/louiszengCN/CarlaAir
-**Compute:** GPU-NEED
-**Functional Name:** SIM-carlaair
-**Stack:** Defense-ATLAS
+**Local Reference Repo:** `repositories/CarlaAir/`
+**Functional Name:** `SIM-carlaair`
+**Package Target:** `src/anima_sim_carlaair/`
 
-## 1. Executive Summary
-(TODO — fill after reading paper)
+## Executive Summary
 
-## 2. Paper Verification Status
-- [x] ArXiv ID verified (Kill Protocol V2)
-- [x] GitHub repo confirmed accessible
-- [ ] Paper read completely
-- [ ] Reference repo cloned and tested
-- [ ] Datasets confirmed accessible
-- [ ] Metrics appear reproducible
-- [ ] No red flags found
-- **Verdict:** PENDING
+SIM-CARLAAIR is not a novel learning model; it is an ANIMA wrapper that reproduces the CARLA-Air paper as a usable, testable simulator module. The build must preserve the paper’s defining properties: single-process CARLA + AirSim composition, dual native Python APIs, strict tick-level air/ground synchronization, coordinate-consistent sensor capture, and the five validated workflows in Section 5.
 
-## 3. What We Take From The Paper
-(TODO)
+The local scaffold is still a template. It must first be normalized away from `RYUJIN` naming, then rebuilt around paper-faithful runtime orchestration, benchmark validation, API/ROS2 surfaces, and production packaging.
 
-## 4. What We Skip
-(TODO)
+## Paper Verification Status
 
-## 5. What We Adapt
-(TODO)
+- [x] ArXiv ID verified
+- [x] Local paper PDF present at `papers/2603.28032_CARLA-Air.pdf`
+- [x] Reference repo vendored under `repositories/CarlaAir/`
+- [x] Core architecture read from paper Section 3
+- [x] Benchmark methodology and metrics extracted from Section 4 and Appendix A.1
+- [x] Representative workflows extracted from Section 5
+- [x] Release / build / source modification docs inspected in `repositories/CarlaAir/CarlaAir_Release/source/`
+- [ ] Local CARLA-Air binary provisioned at the expected runtime mount
+- [ ] Benchmarks replayed on target hardware
+- [ ] ANIMA wrapper implemented
 
-## 6. Architecture
-(TODO — module design, inputs, outputs, interfaces)
+**Verdict:** READY FOR PRD/TASK MANUFACTURING
 
-## 7. Implementation Phases
+## What We Take From The Paper
 
-### Phase 1 — Scaffold + Verification ⬜
-- [x] Project structure created
-- [ ] Reference repo cloned to /Volumes/AIFlowDev/RobotFlowLabs/repos/wave7
-- [ ] Demo/inference tested on reference data
-- [ ] Paper claims verified on their benchmark
+- The **single-process** simulator topology from Sections 3.1–3.2.
+- The **coordinate transform contract** in Section 3.3.
+- The **asset import pipeline** in Section 3.4 and Appendix A.3.
+- The **benchmark harness and reported targets** from Section 4 and Appendix A.1.
+- The **five workflows (W1–W5)** from Section 5.
+- The **distribution assumptions** in Appendix A.1: CARLA 0.9.16, AirSim 1.8.1, UE4.26, ports `2000/2001/41451`, and the `89/89` CARLA API plus `63` ROS2 topic summary.
 
-### Phase 2 — Reproduce on Reference Dataset ⬜
-- [ ] Core method implemented
-- [ ] Train/eval on paper's dataset
-- [ ] Match paper metrics (within ±5%)
+## What We Skip
 
-### Phase 3 — Adapt to Our Hardware ⬜
-- [ ] Data pipeline for our sensors (ZED 2i, Unitree L2)
-- [ ] MLX port (if GPU-NEED == GPU-NEED, at least inference)
-- [ ] Real sensor inference tests
+- Rebuilding Unreal Engine, CARLA core, or AirSim core from scratch inside this Python repo.
+- Inventing a new simulator architecture that diverges from `CARLAAirGameMode` + composed `ASimModeBase`.
+- Training a novel model beyond the RL environment wrapper described in Section 5.5.
+- Any paper-unrelated MLX/CUDA abstraction work that does not serve the simulator workflows.
 
-### Phase 4 — ANIMA Integration ⬜
-- [ ] ROS2 bridge node
-- [ ] Docker container
-- [ ] API endpoints for stack composition
+## What We Adapt
 
-## 8. Datasets
-| Dataset | Size | URL | Phase Needed |
-|---------|------|-----|-------------|
-| (TODO) | — | — | Phase 1 |
+- We expose the simulator through an ANIMA Python package, API server, ROS2 bridge, and reproducibility scripts.
+- We plan around the **existing local scaffold mismatch** by explicitly renaming `anima_ryujin` to `anima_sim_carlaair` in the first task.
+- We treat the upstream binary and source tree as external runtime assets mounted into the ANIMA module, not vendored into the Python package proper.
+- We keep evaluation faithful to the paper while allowing environment-specific deviation reports when hardware differs from the Appendix A.1 host.
 
-## 9. Dependencies on Other Wave Projects
-| Needs output from | What it provides |
-|------------------|------------------|
-| (TODO or None) | — |
+## Architecture
 
-## 10. Success Criteria
-(TODO — quantitative benchmarks from paper)
+### Paper-faithful runtime contract
 
-## 11. Risk Assessment
-(TODO — what could make this paper useless for us)
+- One launcher starts or attaches to the CARLA-Air runtime.
+- One Python process owns both clients:
+  - `carla.Client("localhost", 2000)`
+  - `airsim.MultirotorClient(port=41451)`
+- One shared tick state coordinates:
+  - ground actors
+  - aerial actor state
+  - synchronized sensor packets
+  - workflow-specific control outputs
 
-## 12. Build Plan
-| PRD# | Task | Status |
-|------|------|--------|
-| PRD-1 | Scaffold + Verification | ⬜ |
-| PRD-2 | Reproduce | ⬜ |
-| PRD-3 | Adapt to HW | ⬜ |
-| PRD-4 | ANIMA Integration | ⬜ |
+### Canonical data objects
 
-## 13. Shenzhen Demo (Apr 23-24)
-- **Demo-ready target**: Phase 2 minimum, Phase 3 preferred
-- **Demo plan**: (TODO)
+- `GroundPoseCm`: `(x_cm, y_cm, z_cm, qw, qx, qy, qz)`
+- `AerialPoseNedM`: `(x_m, y_m, z_m, qw, qx, qy, qz)`
+- `SensorFrameRGB`: `UInt8[H, W, 3]`
+- `SensorFrameDepth`: `Float32[H, W]`
+- `SensorFrameSemantic`: `UInt8[H, W]`
+- `SensorFrameLidar`: `Float32[N, 4]`
+- `JointTickState`: `(tick_id, world_time_s, weather_id, ground_pose, aerial_pose, sensor_packets)`
+
+## Build Plan — Executable PRDs
+
+> Total PRDs: 7 | Tasks: 29 | Status: 0/29 complete
+
+| # | PRD | Title | Priority | Tasks | Status |
+|---|---|---|---|---:|---|
+| 1 | [PRD-01](prds/PRD-01-foundation.md) | Foundation & Config | P0 | 4 | ⬜ |
+| 2 | [PRD-02](prds/PRD-02-core-model.md) | Core Simulator Integration | P0 | 5 | ⬜ |
+| 3 | [PRD-03](prds/PRD-03-inference.md) | Workflow Runtime | P0 | 4 | ⬜ |
+| 4 | [PRD-04](prds/PRD-04-evaluation.md) | Evaluation | P1 | 4 | ⬜ |
+| 5 | [PRD-05](prds/PRD-05-api-docker.md) | API & Docker | P1 | 4 | ⬜ |
+| 6 | [PRD-06](prds/PRD-06-ros2.md) | ROS2 Integration | P1 | 4 | ⬜ |
+| 7 | [PRD-07](prds/PRD-07-production.md) | Production | P2 | 4 | ⬜ |
+
+## Success Criteria
+
+- Paper topology is preserved: one shared world, two native clients, one synchronization contract.
+- The five representative workflows have explicit ANIMA runners and configuration files.
+- The benchmark suite records or checks the headline paper metrics:
+  - moderate joint `19.8 ± 1.1 FPS`
+  - traffic surveillance `20.1 ± 1.8 FPS`
+  - 3-hour endurance `0` crashes / `0` API errors / `357` cycles
+  - W1 final landing error `< 0.5 m`
+  - W3 stream alignment `<= 1 tick`
+  - W4 weather validation `14/14`
+  - API contract summary `89/89` CARLA tests and `63` ROS2 topics
+
+## Risks
+
+- The repo still contains template naming and paths that do not match the intended module.
+- CARLA-Air binary/runtime assets are external and currently not mounted into a stable local path.
+- Some upstream claims are validated against a specific Appendix A.1 workstation and may not match developer hardware exactly.
+- ROS2 coverage is summarized in the paper, but topic-by-topic validation must be reconstructed from the runtime and release docs.
