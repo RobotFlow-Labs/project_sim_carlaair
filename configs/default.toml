@@ -1,19 +1,26 @@
-[project]
-name = "anima-ryujin"
-codename = "RYUJIN"
-functional_name = "SIM-carlaair"
-wave = 7
+[module]
+name = "SIM-CARLAAIR"
+codename = "SIM-CARLAAIR"
+package = "anima_sim_carlaair"
+python_version = "3.11"
 paper_arxiv = "2603.28032"
 
-[compute]
-backend = "auto"  # "mlx", "cuda", "auto"
-precision = "fp32"
+[paths]
+paper_pdf = "papers/2603.28032_CARLA-Air.pdf"
+reference_repo_root = "repositories/CarlaAir"
+binary_root = ""
+shared_data_root = "/Volumes/AIFlowDev/RobotFlowLabs"
 
-[data]
-shared_volume = "/Volumes/AIFlowDev/RobotFlowLabs/datasets"
-repos_volume = "/Volumes/AIFlowDev/RobotFlowLabs/repos/wave7"
+[runtime.ports]
+carla_rpc = 2000
+carla_stream = 2001
+airsim_rpc = 41451
+
+[compute]
+backend = "auto"
+precision = "fp32"
 
 [hardware]
 zed2i = true
 unitree_l2_lidar = true
-cobot_xarm6 = false  # Set true when purchased
+cobot_xarm6 = false

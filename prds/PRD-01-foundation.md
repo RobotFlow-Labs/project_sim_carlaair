@@ -2,7 +2,7 @@
 
 > Module: SIM-CARLAAIR | Priority: P0
 > Depends on: None
-> Status: ⬜ Not started
+> Status: ✅ Complete
 
 ## Objective
 Normalize the scaffold into a paper-aligned `anima_sim_carlaair` package with reproducible config, asset resolution, and runtime discovery for the local paper/reference repo.
@@ -13,10 +13,10 @@ CARLA-Air is explicitly framed as a runtime-preserving integration layer rather 
 **Paper reference**: Section 1, Section 3.1, Appendix A.1.1
 
 ## Acceptance Criteria
-- [ ] `pyproject.toml`, `configs/default.toml`, and `src/` no longer use `RYUJIN` or `anima_ryujin`.
-- [ ] A `ModuleSettings` model resolves local paper path, vendored repo path, optional binary root, and port defaults.
-- [ ] A runtime discovery helper validates the expected binary/source mounts before workflows run.
-- [ ] Test: `uv run pytest tests/test_settings.py tests/test_reference_repo.py -v` passes.
+- [x] `pyproject.toml`, `configs/default.toml`, and `src/` no longer use `RYUJIN` or `anima_ryujin`.
+- [x] A `ModuleSettings` model resolves local paper path, vendored repo path, optional binary root, and port defaults.
+- [x] A runtime discovery helper validates the expected binary/source mounts before workflows run.
+- [x] Test: `uv run pytest tests/test_settings.py tests/test_reference_repo.py -v` passes.
 
 ## Files to Create
 

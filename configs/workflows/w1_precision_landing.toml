@@ -1,0 +1,11 @@
+[workflow]
+name = "W1"
+
+[landing]
+tolerance_m = 0.5
+max_steps = 25
+horizontal_gain = 0.5
+descent_step_m = 0.75
+
+ground_pose_cm = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+drone_pose_ned_m = [4.0, -3.0, -12.0, 1.0, 0.0, 0.0, 0.0]

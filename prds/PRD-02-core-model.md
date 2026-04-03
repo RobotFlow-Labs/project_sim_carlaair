@@ -2,7 +2,7 @@
 
 > Module: SIM-CARLAAIR | Priority: P0
 > Depends on: PRD-01
-> Status: ⬜ Not started
+> Status: ✅ Complete
 
 ## Objective
 Encode the paper’s single-process CARLA-Air contracts inside a Python ANIMA abstraction layer: joint tick state, coordinate mapping, sensor packet registry, and asset registry.
@@ -13,11 +13,11 @@ The paper’s central design claim is structural, not statistical: "The aerial f
 **Paper reference**: Section 3.1–3.4
 
 ## Acceptance Criteria
-- [ ] A `JointWorldBridge` object exposes a single shared-tick abstraction over both native clients.
-- [ ] CARLA ↔ AirSim pose conversion implements the equations from Section 3.3, including Z-axis sign flip and cm→m scaling.
-- [ ] Sensor packet types cover RGB, depth, semantic, LiDAR, radar, IMU, GNSS, barometry, and workflow metadata.
-- [ ] Asset registry plans for built-in maps, user-imported vehicles/UAVs, and scenario assets.
-- [ ] Test: `uv run pytest tests/test_coords.py tests/test_joint_world_bridge.py tests/test_sensor_packets.py -v` passes.
+- [x] A `JointWorldBridge` object exposes a single shared-tick abstraction over both native clients.
+- [x] CARLA ↔ AirSim pose conversion implements the equations from Section 3.3, including Z-axis sign flip and cm→m scaling.
+- [x] Sensor packet types cover RGB, depth, semantic, LiDAR, radar, IMU, GNSS, barometry, and workflow metadata.
+- [x] Asset registry plans for built-in maps, user-imported vehicles/UAVs, and scenario assets.
+- [x] Test: `uv run pytest tests/test_coords.py tests/test_joint_world_bridge.py tests/test_sensor_packets.py -v` passes.
 
 ## Files to Create
 

@@ -2,7 +2,7 @@
 
 > Module: SIM-CARLAAIR | Priority: P0
 > Depends on: PRD-02
-> Status: ⬜ Not started
+> Status: ✅ Complete
 
 ## Objective
 Reproduce the five representative workflows from Section 5 as configurable ANIMA runtime entrypoints and CLI commands.
@@ -13,11 +13,11 @@ The paper validates the platform through concrete workloads, not just subsystem 
 **Paper reference**: Section 5.1–5.5, Table 6
 
 ## Acceptance Criteria
-- [ ] W1 precision landing runner reaches the paper-style loop structure and records final horizontal error.
-- [ ] W2 / W3 / W4 workflow runners emit paper-aligned artifact bundles.
-- [ ] W5 RL environment exposes Gym-compatible reset/step semantics over the shared tick loop.
-- [ ] CLI entrypoints can launch each workflow from TOML configs.
-- [ ] Test: `uv run pytest tests/test_workflows_precision_landing.py tests/test_workflows_dataset_collection.py tests/test_rl_env.py -v` passes.
+- [x] W1 precision landing runner reaches the paper-style loop structure and records final horizontal error.
+- [x] W2 / W3 / W4 workflow runners emit paper-aligned artifact bundles.
+- [x] W5 RL environment exposes Gym-compatible reset/step semantics over the shared tick loop.
+- [x] CLI entrypoints can launch each workflow from TOML configs.
+- [x] Test: `uv run pytest tests/test_workflows_precision_landing.py tests/test_workflows_dataset_collection.py tests/test_rl_env.py -v` passes.
 
 ## Files to Create
 

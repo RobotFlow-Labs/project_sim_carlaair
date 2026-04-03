@@ -1,0 +1,7 @@
+[workflow]
+name = "W3"
+
+[collection]
+output_root = "artifacts/w3_sync_capture"
+run_name = "default"
+ticks = 8

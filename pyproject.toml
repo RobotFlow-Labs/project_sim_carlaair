@@ -3,20 +3,41 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "anima-ryujin"
+name = "anima-sim-carlaair"
 version = "0.1.0"
-description = "ANIMA RYUJIN — CARLA-Air: Air-Ground Unified Sim"
-requires-python = ">=3.10"
+description = "ANIMA SIM-CARLAAIR — paper-faithful CARLA-Air runtime wrapper"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
 dependencies = [
-    "torch>=2.0",
-    "numpy",
-    "opencv-python",
+    "numpy>=2.0",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.3,<3",
 ]
 
 [project.optional-dependencies]
-mlx = ["mlx>=0.10", "mlx-nn"]
-dev = ["pytest", "ruff", "mypy"]
+cuda = [
+    "torch>=2.4",
+    "torchvision>=0.19",
+    "torchaudio>=2.4",
+]
+mlx = ["mlx>=0.25"]
+
+[project.scripts]
+sim-carlaair = "anima_sim_carlaair.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.11",
+    "mypy>=1.11",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/anima_sim_carlaair"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"

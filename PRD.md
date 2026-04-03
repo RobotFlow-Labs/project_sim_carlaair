@@ -1,7 +1,7 @@
 # SIM-CARLAAIR — CARLA-Air Implementation PRD
 ## ANIMA Wave-7 Simulation Module
 
-**Status:** Planning
+**Status:** In Progress — PRD-01 through PRD-03 complete
 **Version:** 0.2
 **Date:** 2026-04-03
 **Paper:** CARLA-Air: Fly Drones Inside a CARLA World — A Unified Infrastructure for Air-Ground Embodied Intelligence
@@ -81,13 +81,13 @@ The local scaffold is still a template. It must first be normalized away from `R
 
 ## Build Plan — Executable PRDs
 
-> Total PRDs: 7 | Tasks: 29 | Status: 0/29 complete
+> Total PRDs: 7 | Tasks: 29 | Status: 13/29 complete
 
 | # | PRD | Title | Priority | Tasks | Status |
 |---|---|---|---|---:|---|
-| 1 | [PRD-01](prds/PRD-01-foundation.md) | Foundation & Config | P0 | 4 | ⬜ |
-| 2 | [PRD-02](prds/PRD-02-core-model.md) | Core Simulator Integration | P0 | 5 | ⬜ |
-| 3 | [PRD-03](prds/PRD-03-inference.md) | Workflow Runtime | P0 | 4 | ⬜ |
+| 1 | [PRD-01](prds/PRD-01-foundation.md) | Foundation & Config | P0 | 4 | ✅ |
+| 2 | [PRD-02](prds/PRD-02-core-model.md) | Core Simulator Integration | P0 | 5 | ✅ |
+| 3 | [PRD-03](prds/PRD-03-inference.md) | Workflow Runtime | P0 | 4 | ✅ |
 | 4 | [PRD-04](prds/PRD-04-evaluation.md) | Evaluation | P1 | 4 | ⬜ |
 | 5 | [PRD-05](prds/PRD-05-api-docker.md) | API & Docker | P1 | 4 | ⬜ |
 | 6 | [PRD-06](prds/PRD-06-ros2.md) | ROS2 Integration | P1 | 4 | ⬜ |

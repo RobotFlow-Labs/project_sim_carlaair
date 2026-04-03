@@ -9,19 +9,29 @@ Part of the [ANIMA Intelligence Compiler Suite](https://github.com/RobotFlow-Lab
 Simulation
 
 ## Status
-- [ ] Paper read + ASSETS.md created
-- [ ] PRD-01 through PRD-07
-- [ ] Training pipeline
-- [ ] GPU training
-- [ ] Export: pth + safetensors + ONNX + TRT fp16 + TRT fp32
-- [ ] Push to HuggingFace
-- [ ] Docker serving
+- [x] Paper, assets, PRD suite, and task stack created
+- [ ] PRD-01 foundation implementation
+- [ ] Core simulator bridge and workflows
+- [ ] Benchmark, API, ROS2, and production packaging
 
 ## Quick Start
 ```bash
 cd project_sim_carlaair
-uv venv .venv --python python3.11 && uv sync
-uv run pytest tests/ -v
+uv venv .venv --python 3.11
+uv sync
+uv run pytest tests/test_settings.py tests/test_reference_repo.py -v
+```
+
+## Dependency Profiles
+```bash
+# Mac / local development
+uv sync
+
+# Apple Silicon runtime extras
+uv sync --extra mlx
+
+# Linux CUDA host after the prebuilt runtime is mounted
+uv sync --extra cuda
 ```
 
 ## License
