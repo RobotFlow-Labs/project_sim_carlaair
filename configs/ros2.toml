@@ -1,0 +1,15 @@
+[bridge]
+node_name = "carlaair_bridge"
+publish_rate_hz = 20.0
+offline = true
+
+[backends]
+carla_bridge = true
+airsim_wrapper = true
+joint_sync = true
+workflow_topics = true
+
+[ports]
+carla_rpc = 2000
+carla_stream = 2001
+airsim_rpc = 41451
