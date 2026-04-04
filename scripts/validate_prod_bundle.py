@@ -37,7 +37,9 @@ def main() -> None:
     from check_api_compat import check_contract_offline
 
     api_report = check_contract_offline()
-    validation.validate_api_compat(api_report.pass_count, api_report.total_count)
+    validation.validate_api_compat(
+        api_report.pass_count, api_report.total_count, api_report.skip_count
+    )
 
     # ROS2 contract
     validation.validate_ros2_contract(get_topic_count())

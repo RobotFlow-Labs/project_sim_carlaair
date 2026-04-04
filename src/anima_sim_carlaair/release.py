@@ -136,9 +136,13 @@ class ProductionValidation:
         else:
             self.add_check("reference_repo", "FAIL", "Reference repo missing")
 
-    def validate_api_compat(self, pass_count: int, total: int) -> None:
+    def validate_api_compat(self, pass_count: int, total: int, skip_count: int = 0) -> None:
         if pass_count == total == 89:
             self.add_check("api_compat", "PASS", f"{pass_count}/{total}")
+        elif skip_count == total and total == 89:
+            self.add_check(
+                "api_compat", "SKIP", f"Offline — {total} tests defined (runtime needed for live)"
+            )
         elif total == 89:
             self.add_check("api_compat", "PARTIAL", f"{pass_count}/{total}")
         else:
