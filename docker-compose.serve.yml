@@ -1,0 +1,74 @@
+x-common: &common
+  network_mode: host
+  environment:
+    - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+    - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    - ANIMA_MODULE_NAME=sim_carlaair
+    - ANIMA_HF_REPO=${HF_REPO:-ilessio-aiflowlab/project_sim_carlaair}
+    - ANIMA_WEIGHT_FORMAT=${WEIGHT_FORMAT:-auto}
+    - ANIMA_DEVICE=${DEVICE:-auto}
+    - ANIMA_SIM_CARLAAIR_BINARY_ROOT=${CARLAAIR_BINARY_ROOT:-}
+    - HF_TOKEN=${HF_TOKEN:-}
+  volumes:
+    - anima-weights:/data/weights
+    - ${CARLAAIR_BINARY_ROOT:-/tmp/carlaair}:/data/binary:ro
+    - ${DATASET_ROOT:-/tmp/datasets}:/data/datasets
+  restart: unless-stopped
+
+services:
+  serve:
+    build:
+      context: .
+      dockerfile: Dockerfile.serve
+    <<: *common
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles: [serve, gpu]
+
+  ros2:
+    build:
+      context: .
+      dockerfile: Dockerfile.serve
+    <<: *common
+    command: ["anima-serve", "start", "--ros2-only"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles: [ros2]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.serve
+    <<: *common
+    command: ["anima-serve", "start", "--api-only"]
+    profiles: [api]
+
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.serve
+    <<: *common
+    command: >
+      bash -c "
+        pip3 install --break-system-packages pytest 2>/dev/null;
+        python3 -m pytest tests/ -v --tb=short 2>/dev/null;
+        echo === Health check ===;
+        timeout 15 anima-serve start --api-only &
+        sleep 8;
+        curl -sf http://localhost:8080/health && echo  PASS || echo  FAIL
+      "
+    profiles: [test]
+
+volumes:
+  anima-weights:
+    driver: local

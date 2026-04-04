@@ -1,0 +1,72 @@
+schema_version: '1.0'
+tier: 1
+module:
+  name: sim_carlaair
+  version: 0.1.0
+  display_name: SIM-CARLAAIR
+  description: "CARLA-Air — Air-Ground Unified Simulation (paper: arXiv 2603.28032)"
+  category: simulation.air_ground
+  license: MIT
+  paper_arxiv: '2603.28032'
+capabilities:
+  provides:
+  - type: simulation
+    subtype: air_ground_unified
+  - type: benchmark
+    subtype: fps_latency_endurance
+  - type: workflow
+    subtype: precision_landing
+  - type: workflow
+    subtype: dataset_collection
+  - type: workflow
+    subtype: cross_view_perception
+  - type: workflow
+    subtype: rl_environment
+interface:
+  inputs:
+  - name: runtime_binary
+    type: filesystem
+    description: CARLA-Air v0.1.7 prebuilt binary mount
+  outputs:
+  - name: joint_tick_state
+    type: sensor_bundle
+    description: Synchronized air+ground sensor data per tick
+  - name: benchmark_report
+    type: json
+    description: FPS/latency/endurance results vs paper targets
+hardware:
+  platforms:
+  - name: x86_64
+    backends:
+    - cuda
+  runtime_ports:
+    carla_rpc: 2000
+    carla_stream: 2001
+    airsim_rpc: 41451
+performance:
+  profiles:
+  - platform: x86_64_cuda
+    model: carlaair-v0.1.7
+    backend: cuda
+    fps: 19.8
+    latency_p50_ms: 50
+    notes: "Paper Table 3 moderate joint scenario"
+safety:
+  failure_mode: returns_empty
+  timeout_ms: 10000
+  health_topic: /anima/sim_carlaair/health
+composability:
+  pairs_well_with:
+  - perception modules (LOKI, KAIROS)
+  - RL agents (W5 workflow)
+  conflicts_with: []
+container:
+  image: ghcr.io/robotflow-labs/anima-sim-carlaair:0.1.0
+  port: 8080
+ros2:
+  topics_published: 63
+  topic_groups:
+    carla_bridge: 31
+    airsim_wrapper: 14
+    joint_sync: 8
+    workflow_topics: 10
