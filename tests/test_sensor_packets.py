@@ -39,4 +39,12 @@ def test_joint_tick_state_has_packets():
         sensor_packets=packets,
     )
     assert "sensor_packets" in tick.to_dict()
-    assert set(tick.sensor_packets) >= {"rgb", "depth", "semantic", "lidar", "imu", "gnss", "barometer"}
+    assert set(tick.sensor_packets) >= {
+        "rgb",
+        "depth",
+        "semantic",
+        "lidar",
+        "imu",
+        "gnss",
+        "barometer",
+    }

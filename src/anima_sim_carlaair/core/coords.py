@@ -5,7 +5,9 @@ from __future__ import annotations
 import numpy as np
 
 
-def _as_vector(values: np.ndarray | list[float] | tuple[float, ...], *, expected_size: int) -> np.ndarray:
+def _as_vector(
+    values: np.ndarray | list[float] | tuple[float, ...], *, expected_size: int
+) -> np.ndarray:
     vector = np.asarray(values, dtype=np.float32)
     if vector.shape != (expected_size,):
         raise ValueError(f"Expected vector of shape ({expected_size},), got {vector.shape}")
@@ -19,7 +21,11 @@ def carla_xyz_cm_to_ned_m(
     """Convert CARLA centimeters in z-up to AirSim NED meters."""
 
     xyz = _as_vector(xyz_cm, expected_size=3)
-    origin = np.zeros(3, dtype=np.float32) if origin_cm is None else _as_vector(origin_cm, expected_size=3)
+    origin = (
+        np.zeros(3, dtype=np.float32)
+        if origin_cm is None
+        else _as_vector(origin_cm, expected_size=3)
+    )
     delta_cm = xyz - origin
     return np.array([delta_cm[0], delta_cm[1], -delta_cm[2]], dtype=np.float32) / 100.0
 
@@ -31,7 +37,11 @@ def ned_m_to_carla_xyz_cm(
     """Invert the CARLA z-up to AirSim NED conversion."""
 
     xyz = _as_vector(xyz_ned_m, expected_size=3) * 100.0
-    origin = np.zeros(3, dtype=np.float32) if origin_cm is None else _as_vector(origin_cm, expected_size=3)
+    origin = (
+        np.zeros(3, dtype=np.float32)
+        if origin_cm is None
+        else _as_vector(origin_cm, expected_size=3)
+    )
     delta_cm = np.array([xyz[0], xyz[1], -xyz[2]], dtype=np.float32)
     return origin + delta_cm
 

@@ -31,7 +31,9 @@ class CarlaAirRLEnv:
     def _make_observation(self) -> np.ndarray:
         target_pose_ned = carla_pose_to_ned(self._ground_pose_cm)
         error = target_pose_ned[:3] - self._drone_pose_ned_m[:3]
-        return np.concatenate([target_pose_ned[:3], self._drone_pose_ned_m[:3], error], dtype=np.float32)
+        return np.concatenate(
+            [target_pose_ned[:3], self._drone_pose_ned_m[:3], error], dtype=np.float32
+        )
 
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None):
         if seed is not None:

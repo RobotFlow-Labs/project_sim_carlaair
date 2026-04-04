@@ -17,7 +17,9 @@ def test_rl_env_reset_returns_obs_and_info():
 def test_rl_env_step_returns_gym_style_tuple():
     env = CarlaAirRLEnv(JointWorldBridge(None, None))
     env.reset(seed=7)
-    observation, reward, terminated, truncated, info = env.step(np.array([0.0, 0.0, 1.0], dtype=np.float32))
+    observation, reward, terminated, truncated, info = env.step(
+        np.array([0.0, 0.0, 1.0], dtype=np.float32)
+    )
     assert isinstance(observation, np.ndarray)
     assert isinstance(reward, float)
     assert isinstance(terminated, bool)

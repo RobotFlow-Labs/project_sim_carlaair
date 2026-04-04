@@ -33,15 +33,23 @@ class JointWorldBridge:
     ) -> None:
         self.ground_client = ground_client
         self.aerial_client = aerial_client
-        self.origin_cm = np.zeros(3, dtype=np.float32) if origin_cm is None else np.asarray(origin_cm, dtype=np.float32)
+        self.origin_cm = (
+            np.zeros(3, dtype=np.float32)
+            if origin_cm is None
+            else np.asarray(origin_cm, dtype=np.float32)
+        )
         if self.origin_cm.shape != (3,):
             raise ValueError("origin_cm must have shape (3,)")
         self._tick_id = 0
 
     def describe_clients(self) -> tuple[ClientSnapshot, ClientSnapshot]:
         return (
-            ClientSnapshot(name=type(self.ground_client).__name__, connected=self.ground_client is not None),
-            ClientSnapshot(name=type(self.aerial_client).__name__, connected=self.aerial_client is not None),
+            ClientSnapshot(
+                name=type(self.ground_client).__name__, connected=self.ground_client is not None
+            ),
+            ClientSnapshot(
+                name=type(self.aerial_client).__name__, connected=self.aerial_client is not None
+            ),
         )
 
     def next_tick_id(self) -> int:

@@ -75,9 +75,11 @@ def summarize_reference_repo(root: Path, binary_root: Path | None = None) -> Ref
     missing_paths = tuple(path for path in required_paths if not path.exists())
 
     resolved_binary_root = binary_root.resolve() if binary_root is not None else None
-    binary_paths = tuple(
-        resolved_binary_root / relative for relative in BINARY_MARKERS
-    ) if resolved_binary_root is not None else ()
+    binary_paths = (
+        tuple(resolved_binary_root / relative for relative in BINARY_MARKERS)
+        if resolved_binary_root is not None
+        else ()
+    )
     missing_binary_markers = tuple(path for path in binary_paths if not path.exists())
 
     return ReferenceRepoSummary(

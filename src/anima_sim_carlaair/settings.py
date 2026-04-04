@@ -106,8 +106,12 @@ class ModuleSettings(BaseSettings):
     paper_arxiv: str = "2603.28032"
     project_root: Path = Field(default_factory=discover_project_root)
     config_path: Path | None = None
-    paper_pdf: Path = Field(default_factory=lambda: discover_project_root() / "papers" / DEFAULT_PAPER_FILENAME)
-    reference_repo_root: Path = Field(default_factory=lambda: discover_project_root() / "repositories" / "CarlaAir")
+    paper_pdf: Path = Field(
+        default_factory=lambda: discover_project_root() / "papers" / DEFAULT_PAPER_FILENAME
+    )
+    reference_repo_root: Path = Field(
+        default_factory=lambda: discover_project_root() / "repositories" / "CarlaAir"
+    )
     binary_root: Path | None = None
     shared_data_root: Path = Path("/Volumes/AIFlowDev/RobotFlowLabs")
     compute_backend: str = "auto"

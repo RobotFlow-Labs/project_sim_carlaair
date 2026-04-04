@@ -18,7 +18,9 @@ def test_joint_tick_contains_ground_and_aerial_pose():
     tick = bridge.step_sync(
         ground_pose_cm=ground_pose,
         aerial_pose_ned_m=carla_pose_to_ned(ground_pose),
-        sensor_packets={"rgb": ImagePacket(frame=np.zeros((4, 4, 3), dtype=np.uint8), frame_id="rgb")},
+        sensor_packets={
+            "rgb": ImagePacket(frame=np.zeros((4, 4, 3), dtype=np.uint8), frame_id="rgb")
+        },
     )
     assert tick.ground_pose_cm.shape == (7,)
     assert tick.aerial_pose_ned_m.shape == (7,)

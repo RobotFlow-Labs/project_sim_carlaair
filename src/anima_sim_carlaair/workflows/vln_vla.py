@@ -28,6 +28,8 @@ def run(world_bridge, cfg: VLNVLAConfig | dict[str, Any]) -> dict[str, Any]:
         "workflow": "W2",
         "records": config.episodes,
         "output_root": str(output_root),
-        "artifact_manifest": [str(output_root / f"episode_{idx:03d}.json") for idx in range(config.episodes)],
+        "artifact_manifest": [
+            str(output_root / f"episode_{idx:03d}.json") for idx in range(config.episodes)
+        ],
         "route_prompt": config.route_prompt,
     }
