@@ -1,13 +1,29 @@
-version: "3.8"
 services:
-  ryujin:
-    build: .
-    volumes:
-      - /Volumes/AIFlowDev/RobotFlowLabs/datasets:/data:ro
+  carlaair-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "${ANIMA_SERVE_PORT:-8080}:8080"
+      - "2000:2000"
+      - "2001:2001"
+      - "41451:41451"
     environment:
-      - ANIMA_BACKEND=cuda
+      - ANIMA_SIM_CARLAAIR_BINARY_ROOT=${CARLAAIR_BINARY_ROOT:-}
+      - ANIMA_SIM_CARLAAIR_COMPUTE_BACKEND=${COMPUTE_BACKEND:-auto}
+    volumes:
+      - ${CARLAAIR_BINARY_ROOT:-/tmp/carlaair}:/data/binary:ro
+      - ${DATASET_ROOT:-/tmp/datasets}:/data/datasets
     deploy:
       resources:
         reservations:
           devices:
-            - capabilities: [gpu]
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8080/healthz'); assert r.status_code==200"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
