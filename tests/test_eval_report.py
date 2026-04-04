@@ -87,7 +87,7 @@ class TestEvalReport:
             ]
         )
         assert len(report.sections) == 1
-        assert section.paper_table == "Table 3, Table 4"
+        assert section.paper_table == "Table 3"
 
     def test_add_latency_section(self):
         report = EvalReport()

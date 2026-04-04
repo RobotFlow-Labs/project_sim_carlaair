@@ -102,6 +102,22 @@ CARLA_API_CONTRACT: dict[str, list[str]] = {
         "draw_box",
         "draw_string",
     ],
+    "spectator": [
+        "get_spectator",
+        "set_spectator_transform",
+        "spectator_follow",
+    ],
+    "weather_presets": [
+        "clear_noon",
+        "cloudy_noon",
+        "wet_noon",
+        "wet_cloudy_noon",
+        "soft_rain_noon",
+        "mid_rain_noon",
+        "hard_rain_noon",
+        "clear_sunset",
+        "cloudy_sunset",
+    ],
     "misc_utilities": [
         "bounding_box",
         "color_converter",
@@ -226,6 +242,10 @@ def _run_single_api_test(carla_client: Any, category: str, test_name: str) -> No
         raise AttributeError(f"Client has no attribute '{test_name}'")
     if callable(attr):
         attr()
+    else:
+        raise TypeError(
+            f"Attribute '{test_name}' exists but is not callable (type: {type(attr).__name__})"
+        )
 
 
 def main() -> None:

@@ -4,7 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
+
+# Always add scripts/ to path so check_api_compat is importable
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from anima_sim_carlaair.release import ProductionValidation
 from anima_sim_carlaair.ros2.topic_map import get_topic_count
@@ -30,10 +34,6 @@ def main() -> None:
     )
 
     # API compat (offline)
-    import sys
-
-    if settings:
-        sys.path.insert(0, str(settings.project_root / "scripts"))
     from check_api_compat import check_contract_offline
 
     api_report = check_contract_offline()

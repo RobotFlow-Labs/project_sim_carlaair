@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import logging
+import sys
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
@@ -20,30 +24,43 @@ from anima_sim_carlaair.api.service import SimulatorService
 from anima_sim_carlaair.settings import ModuleSettings
 from anima_sim_carlaair.version import __version__
 
+logger = logging.getLogger(__name__)
+
+
+def _create_service() -> SimulatorService:
+    try:
+        settings = ModuleSettings()
+    except Exception:
+        settings = ModuleSettings.model_construct(
+            module_name="SIM-CARLAAIR",
+            codename="SIM-CARLAAIR",
+            package_name="anima_sim_carlaair",
+            python_version="3.11",
+            paper_arxiv="2603.28032",
+        )
+    # Add scripts/ to sys.path once at startup, not per-request
+    scripts_dir = str(settings.project_root / "scripts") if settings.project_root else None
+    if scripts_dir and scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    return SimulatorService(settings)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.service = _create_service()
+    yield
+
+
 app = FastAPI(
     title="CARLA-Air ANIMA API",
     description="Paper-faithful CARLA-Air simulator wrapper — arXiv 2603.28032",
     version=__version__,
+    lifespan=lifespan,
 )
-
-_service: SimulatorService | None = None
 
 
 def get_service() -> SimulatorService:
-    global _service
-    if _service is None:
-        try:
-            settings = ModuleSettings()
-        except Exception:
-            settings = ModuleSettings.model_construct(
-                module_name="SIM-CARLAAIR",
-                codename="SIM-CARLAAIR",
-                package_name="anima_sim_carlaair",
-                python_version="3.11",
-                paper_arxiv="2603.28032",
-            )
-        _service = SimulatorService(settings)
-    return _service
+    return app.state.service
 
 
 @app.get("/healthz", response_model=HealthResponse)
@@ -70,8 +87,9 @@ def workflow_run(request: WorkflowRunRequest) -> WorkflowRunResponse:
             status="completed",
             result=result.get("result", {}),
         )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        logger.exception("Workflow %s failed", request.workflow.value)
+        raise HTTPException(status_code=500, detail="Workflow execution failed")
 
 
 @app.post("/benchmark/run", response_model=BenchmarkResponse)
@@ -90,16 +108,14 @@ def benchmark_run(request: BenchmarkRequest) -> BenchmarkResponse:
             status="completed",
             results=result.get("results", {}),
         )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        logger.exception("Benchmark failed")
+        raise HTTPException(status_code=500, detail="Benchmark execution failed")
 
 
 @app.get("/compat/api", response_model=ApiCompatResponse)
 def compat_api() -> ApiCompatResponse:
     """CARLA API compatibility status (paper Table 11: 89/89)."""
-    import sys
-
-    sys.path.insert(0, str(get_service().settings.project_root / "scripts"))
     from check_api_compat import check_contract_offline
 
     report = check_contract_offline()
@@ -115,9 +131,6 @@ def compat_api() -> ApiCompatResponse:
 @app.get("/compat/ros2", response_model=Ros2ContractResponse)
 def compat_ros2() -> Ros2ContractResponse:
     """ROS2 topic contract status (paper Table 11: 63 topics)."""
-    import sys
-
-    sys.path.insert(0, str(get_service().settings.project_root / "scripts"))
     from check_ros2_contract import check_contract_offline
 
     report = check_contract_offline()
@@ -131,7 +144,13 @@ def compat_ros2() -> Ros2ContractResponse:
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc):
+    if isinstance(exc, HTTPException):
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=ErrorResponse(detail=exc.detail, code="http_error").model_dump(),
+        )
+    logger.exception("Unhandled error on %s", request.url)
     return JSONResponse(
         status_code=500,
-        content=ErrorResponse(detail=str(exc), code="internal_error").model_dump(),
+        content=ErrorResponse(detail="Internal server error", code="internal_error").model_dump(),
     )

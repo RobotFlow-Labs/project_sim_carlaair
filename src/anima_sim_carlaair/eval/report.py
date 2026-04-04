@@ -80,8 +80,8 @@ class EvalReport:
         notes: str = "",
     ) -> ReportSection:
         section = ReportSection(
-            title="FPS Benchmark (Tables 3/4)",
-            paper_table="Table 3, Table 4",
+            title="FPS Benchmark (Table 3)",
+            paper_table="Table 3",
             columns=["Profile", "FPS Mean", "FPS Std", "Paper Mean", "Paper Std", "Delta"],
             rows=results,
             notes=notes,

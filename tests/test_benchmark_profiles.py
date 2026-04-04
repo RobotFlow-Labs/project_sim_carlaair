@@ -106,7 +106,8 @@ class TestProfileResult:
             latency_us_samples=[float(s) for s in samples],
         )
         assert result.latency_median_us == pytest.approx(50.5, abs=0.5)
-        assert result.latency_p99_us >= 99.0
+        # P99 of [1..100] should be 99, not 100 (the max)
+        assert result.latency_p99_us == pytest.approx(99.0, abs=1.0)
 
     def test_delta_fps_computed(self):
         result = ProfileResult(
@@ -168,3 +169,10 @@ class TestEnduranceTest:
         assert "completed_cycles" in result
         assert "crash_count" in result
         assert "api_error_count" in result
+
+
+class TestApiContractCount:
+    def test_contract_count_matches_paper_target(self):
+        from check_api_compat import get_total_api_test_count
+
+        assert get_total_api_test_count() == 89

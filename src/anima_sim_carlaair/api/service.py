@@ -50,8 +50,14 @@ class SimulatorService:
         available_maps = self._discover_maps()
         return EnvironmentResponse(
             binary_root=str(self.settings.binary_root) if self.settings.binary_root else None,
-            reference_repo_root=str(self.settings.reference_repo_root),
-            dataset_root=None,
+            reference_repo_root=(
+                str(self.settings.reference_repo_root)
+                if self.settings.reference_repo_root
+                else None
+            ),
+            dataset_root=(
+                str(self.settings.shared_data_root) if self.settings.shared_data_root else None
+            ),
             available_maps=available_maps,
             hardware_info=self._get_hardware_info(),
         )

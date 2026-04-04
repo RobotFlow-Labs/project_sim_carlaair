@@ -85,8 +85,10 @@ class ProfileResult:
     def latency_p99_us(self) -> float:
         if not self.latency_us_samples:
             return 0.0
+        import math
+
         sorted_samples = sorted(self.latency_us_samples)
-        idx = int(len(sorted_samples) * 0.99)
+        idx = max(0, math.ceil(len(sorted_samples) * 0.99) - 1)
         return sorted_samples[min(idx, len(sorted_samples) - 1)]
 
     @property
@@ -219,10 +221,12 @@ def run_endurance_test(
                     weather_id="endurance",
                 )
             completed_cycles += 1
-        except RuntimeError:
+        except RuntimeError as exc:
             crash_count += 1
-        except Exception:
+            print(f"[WARN] Cycle {cycle}: crash — {exc}")
+        except Exception as exc:
             api_error_count += 1
+            print(f"[WARN] Cycle {cycle}: api error — {type(exc).__name__}: {exc}")
 
     return {
         "target_cycles": target_cycles,

@@ -25,6 +25,18 @@ class TestProductionValidation:
         v.add_check("test", "FAIL", "broken")
         assert v.all_pass is False
 
+    def test_warn_and_skip_are_non_blocking(self):
+        v = ProductionValidation()
+        v.add_check("mount", "WARN", "binary missing")
+        v.add_check("api", "SKIP", "offline")
+        v.add_check("ros2", "PASS", "63/63")
+        assert v.all_pass is True
+
+    def test_partial_is_blocking(self):
+        v = ProductionValidation()
+        v.add_check("api", "PARTIAL", "80/89")
+        assert v.all_pass is False
+
     def test_validate_mounts_missing_binary(self):
         v = ProductionValidation()
         v.validate_mounts(binary_root=None, reference_repo=Path("."))

@@ -74,8 +74,8 @@ class BenchmarkRequest(BaseModel):
     """POST /benchmark/run request."""
 
     profiles: list[BenchmarkProfileName] = Field(default_factory=lambda: list(BenchmarkProfileName))
-    warmup_ticks: int = 200
-    measurement_ticks: int = 2000
+    warmup_ticks: int = Field(default=200, ge=1, le=100_000)
+    measurement_ticks: int = Field(default=2000, ge=1, le=1_000_000)
 
 
 class BenchmarkResponse(BaseModel):

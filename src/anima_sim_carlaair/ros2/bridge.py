@@ -77,7 +77,8 @@ class CarlaAirBridge:
             from rclpy.node import Node
             from std_msgs.msg import String, Float32, Bool, Int32
 
-            rclpy.init()
+            if not rclpy.ok():
+                rclpy.init()
             self._node = Node(self.config.node_name)
 
             msg_class_map = {

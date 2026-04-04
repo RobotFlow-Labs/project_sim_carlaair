@@ -15,10 +15,14 @@ COPY src/ src/
 COPY configs/ configs/
 COPY scripts/ scripts/
 
+RUN useradd -m -u 1000 carlaair
+
 ENV ANIMA_SIM_CARLAAIR_BINARY_ROOT=""
 ENV ANIMA_SIM_CARLAAIR_COMPUTE_BACKEND="auto"
 
 EXPOSE 8080 2000 2001 41451
+
+USER carlaair
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import httpx; r=httpx.get('http://localhost:8080/healthz'); assert r.status_code==200"

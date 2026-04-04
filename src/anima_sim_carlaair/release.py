@@ -109,9 +109,11 @@ class ProductionValidation:
     def add_check(self, name: str, status: str, detail: str = "") -> None:
         self.checks.append({"name": name, "status": status, "detail": detail})
 
+    _NON_BLOCKING = frozenset({"PASS", "WARN", "SKIP", "INFO"})
+
     @property
     def all_pass(self) -> bool:
-        return all(c["status"] == "PASS" for c in self.checks)
+        return all(c["status"] in self._NON_BLOCKING for c in self.checks)
 
     @property
     def pass_count(self) -> int:

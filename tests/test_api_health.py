@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
+from fastapi.testclient import TestClient
 
 from anima_sim_carlaair.api.models import RuntimeStatus
 from anima_sim_carlaair.api.service import SimulatorService
+
+# Ensure scripts/ importable for compat endpoints
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 
 @pytest.fixture()
@@ -16,6 +23,15 @@ def settings(module_settings):
 @pytest.fixture()
 def service(settings):
     return SimulatorService(settings)
+
+
+@pytest.fixture()
+def client(settings):
+    from anima_sim_carlaair.api.server import app
+
+    app.state.service = SimulatorService(settings)
+    with TestClient(app) as c:
+        yield c
 
 
 class TestSimulatorService:
@@ -33,7 +49,6 @@ class TestSimulatorService:
         assert service.reference_repo_available is True
 
     def test_binary_not_available(self, service):
-        # Binary is not mounted in test environment
         assert service.binary_available is False
 
     def test_environment_response(self, service):
@@ -96,3 +111,53 @@ class TestFastAPIApp:
         routes = [r.path for r in app.routes]
         assert "/compat/api" in routes
         assert "/compat/ros2" in routes
+
+
+class TestHTTPIntegration:
+    def test_healthz_returns_200(self, client):
+        r = client.get("/healthz")
+        assert r.status_code == 200
+        data = r.json()
+        assert data["module"] == "SIM-CARLAAIR"
+        assert data["carla_rpc_port"] == 2000
+
+    def test_environment_returns_200(self, client):
+        r = client.get("/environment")
+        assert r.status_code == 200
+        assert r.json()["paper_arxiv"] == "2603.28032"
+
+    def test_workflow_run_w1(self, client):
+        r = client.post("/workflow/run", json={"workflow": "W1"})
+        assert r.status_code == 200
+        data = r.json()
+        assert data["workflow"] == "W1"
+        assert data["status"] == "completed"
+
+    def test_workflow_run_invalid_returns_422(self, client):
+        r = client.post("/workflow/run", json={"workflow": "INVALID"})
+        assert r.status_code == 422
+
+    def test_compat_api_returns_200(self, client):
+        r = client.get("/compat/api")
+        assert r.status_code == 200
+        assert r.json()["paper_target"] == 89
+
+    def test_compat_ros2_returns_200(self, client):
+        r = client.get("/compat/ros2")
+        assert r.status_code == 200
+        assert r.json()["paper_target"] == 63
+
+    def test_benchmark_returns_200(self, client):
+        r = client.post(
+            "/benchmark/run",
+            json={"profiles": ["idle"], "warmup_ticks": 1, "measurement_ticks": 2},
+        )
+        assert r.status_code == 200
+        assert r.json()["status"] == "completed"
+
+    def test_benchmark_rejects_huge_ticks(self, client):
+        r = client.post(
+            "/benchmark/run",
+            json={"warmup_ticks": 999_999_999},
+        )
+        assert r.status_code == 422
